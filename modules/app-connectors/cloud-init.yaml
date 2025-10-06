@@ -1,0 +1,82 @@
+#cloud-config
+package_update: true
+package_upgrade: true
+
+packages:
+  - curl
+  - wget
+  - jq
+  - net-tools
+  - tcpdump
+
+write_files:
+  - path: /etc/systemd/system/zscaler-connector.service
+    content: |
+      [Unit]
+      Description=Zscaler App Connector Service
+      After=network.target
+
+      [Service]
+      Type=simple
+      User=zscaler
+      Group=zscaler
+      Environment="ZSCALER_APP_CONNECTOR_SECRET=${app_connector_secret}"
+      Environment="ZSCALER_PROVISIONING_KEY=${provisioning_key_name}"
+      Environment="ZSCALER_ENVIRONMENT=${environment}"
+      ExecStart=/opt/zscaler/connector/bin/zscaler-connector
+      Restart=always
+      RestartSec=10
+
+      [Install]
+      WantedBy=multi-user.target
+
+  - path: /opt/zscaler/connector/bin/zscaler-connector
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      # This is a dummy Zscaler connector script for demo purposes
+      echo "Starting Zscaler App Connector..."
+      echo "Environment: $ZSCALER_ENVIRONMENT"
+      echo "Provisioning Key: $ZSCALER_PROVISIONING_KEY"
+      echo "Secret Key is set: $(if [ -n "$ZSCALER_APP_CONNECTOR_SECRET" ]; then echo 'Yes'; else echo 'No'; fi)"
+
+      # Simulate connector running
+      while true; do
+        echo "[$(date)] Zscaler App Connector is running..."
+        echo "[$(date)] Health check: OK"
+        sleep 60
+      done
+
+  - path: /opt/zscaler/setup.sh
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      # Setup script for Zscaler App Connector
+
+      # Create zscaler user if it doesn't exist
+      if ! id -u zscaler >/dev/null 2>&1; then
+        useradd -r -s /bin/false -d /opt/zscaler zscaler
+      fi
+
+      # Create necessary directories
+      mkdir -p /opt/zscaler/connector/bin
+      mkdir -p /opt/zscaler/connector/logs
+      mkdir -p /opt/zscaler/connector/config
+
+      # Set permissions
+      chown -R zscaler:zscaler /opt/zscaler
+
+      # Enable and start the service
+      systemctl daemon-reload
+      systemctl enable zscaler-connector.service
+      systemctl start zscaler-connector.service
+
+      echo "Zscaler App Connector setup completed"
+
+runcmd:
+  - echo "Starting Zscaler App Connector installation..."
+  - export ZSCALER_APP_CONNECTOR_SECRET="${app_connector_secret}"
+  - export ZSCALER_PROVISIONING_KEY="${provisioning_key_name}"
+  - export ZSCALER_ENVIRONMENT="${environment}"
+  - bash /opt/zscaler/setup.sh
+  - echo "Zscaler App Connector installation completed"

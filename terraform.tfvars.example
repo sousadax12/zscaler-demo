@@ -1,0 +1,32 @@
+# Example Terraform Variables File
+# Copy this file to terraform.tfvars and customize for your environment
+
+# Project Configuration
+project_name = "zscaler-demo"
+environment  = "dev"  # Use workspace instead for prod/dr
+
+# Azure Configuration
+location            = "eastus"
+resource_group_name = "rg-zscaler-app-connectors"
+
+# Network Configuration
+vnet_address_space          = ["10.0.0.0/16"]
+app_connector_subnet_prefix = "10.0.1.0/24"
+
+# VMSS Configuration
+vmss_instance_count_min = 2
+vmss_instance_count_max = 4
+vmss_instance_sku      = "Standard_B2s"
+admin_username         = "azureuser"
+
+# Zscaler Configuration (Dummy - replace with real values)
+zscaler_cloud           = "your-zscaler-cloud"
+zscaler_api_key        = "your-api-key"
+zscaler_enrollment_cert = "your-enrollment-cert"
+
+# Resource Tags
+tags = {
+  Environment = "Development"
+  Project     = "ZscalerDemo"
+  Owner       = "YourTeam"
+}
